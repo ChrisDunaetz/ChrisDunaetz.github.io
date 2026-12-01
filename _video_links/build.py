@@ -11,6 +11,7 @@ untagged links fall back to the browser's Referer header, which PDFs and apps us
 LinkedIn can't carry ?ref=: it replaces a link with the page's og:url. So each video also gets a
 <slug>/li/ copy whose og:url is itself and whose referrer is fixed to "linkedin"; LinkedIn Featured
 links point there. Both copies count under the same path (/<slug>/), so the dashboard splits them by referrer.
+Videos for the site only (not LinkedIn Featured) set "linkedin": False and get no li/ copy.
 
 Usage (from this folder): python build.py
 Writes <slug>/index.html at the repo root (served at https://chrisdunaetz.github.io/<slug>/).
@@ -47,6 +48,14 @@ VIDEOS = [
         "description": "The WWDC 2023 keynote segment where Apple and Disney announced Disney+ for Apple Vision Pro.",
         "youtube_id": "GYkq9Rgoj8E",
         "start_seconds": 6051,
+    },
+    {
+        "slug": "meta-quest-environments",
+        "title": "Disney+ immersive viewing environments on Meta Quest (BMFVR)",
+        "description": "BMFVR's video on Meta Quest 3, showing the Disney+ viewing environments that Chris Dunaetz ported from Apple Vision Pro.",
+        "youtube_id": "jj1VtAhZRt8",
+        "start_seconds": 439,
+        "linkedin": False,  # site only: no li/ copy
     },
 ]
 
@@ -106,7 +115,8 @@ def main():
     site = Path(__file__).resolve().parent.parent
     (site / "thumbs").mkdir(exist_ok=True)
 
-    for v, (sub, fixed_ref) in ((v, variant) for v in VIDEOS for variant in VARIANTS):
+    for v, (sub, fixed_ref) in ((v, variant) for v in VIDEOS for variant in VARIANTS
+                                if v.get("linkedin", True) or not variant[1]):
         page_url = f"{base}/{v['slug']}/{sub}"
         target = f"https://www.youtube.com/watch?v={v['youtube_id']}&t={v['start_seconds']}s"
         thumbs = [t for t in (site / "thumbs").glob(f"{v['slug']}.*") if t.suffix in (".jpg", ".png")]
